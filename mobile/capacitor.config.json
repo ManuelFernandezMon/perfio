@@ -1,0 +1,6 @@
+{
+  "appId": "com.perfumeshelf.app",
+  "appName": "Perfumes",
+  "webDir": "../public",
+  "server": { "androidScheme": "https" }
+}
