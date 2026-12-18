@@ -1,30 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
   <defs>
-    <radialGradient id="bgGrad" cx="35%" cy="30%" r="80%">
-      <stop offset="0%" stop-color="#1e2428"/>
-      <stop offset="100%" stop-color="#090b0c"/>
+    <radialGradient id="bg" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#1b2025"/>
+      <stop offset="65%" stop-color="#0d1013"/>
+      <stop offset="100%" stop-color="#08090b"/>
     </radialGradient>
-    <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#f1f4f6"/>
-      <stop offset="100%" stop-color="#9aa7b0"/>
+    <linearGradient id="cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b959e"/>
+      <stop offset="30%" stop-color="#eef2f5"/>
+      <stop offset="58%" stop-color="#b4bec7"/>
+      <stop offset="82%" stop-color="#8c96a0"/>
+      <stop offset="100%" stop-color="#c8d1d9"/>
+    </linearGradient>
+    <linearGradient id="fLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2f5f7"/>
+      <stop offset="100%" stop-color="#b5bfc8"/>
+    </linearGradient>
+    <linearGradient id="fMid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cfd7de"/>
+      <stop offset="100%" stop-color="#8b96a0"/>
+    </linearGradient>
+    <linearGradient id="fDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#adb7c0"/>
+      <stop offset="100%" stop-color="#7c8791"/>
+    </linearGradient>
+    <linearGradient id="fBright" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8c2cb"/>
+      <stop offset="55%" stop-color="#f5f8fa"/>
+      <stop offset="100%" stop-color="#cfd8e0"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161b20"/>
+      <stop offset="100%" stop-color="#0b0d10"/>
     </linearGradient>
   </defs>
 
-  <circle cx="50" cy="50" r="48" fill="url(#bgGrad)"/>
+  <rect width="100" height="100" rx="22" fill="url(#bg)"/>
 
-  <!-- base -->
-  <rect x="37" y="65" width="26" height="4" rx="2" fill="#9aa7b0"/>
-  <!-- bottle body -->
-  <rect x="35" y="41" width="30" height="26" rx="7" fill="url(#bottleGrad)"/>
-  <!-- bottle neck -->
-  <rect x="44" y="30" width="12" height="12" rx="2" fill="url(#bottleGrad)"/>
-  <!-- atomizer bulb -->
-  <circle cx="50" cy="25" r="7.5" fill="url(#bottleGrad)"/>
-  <!-- nozzle -->
-  <rect x="53.5" y="12" width="3.2" height="15" rx="1.6" fill="#f1f4f6" transform="rotate(-28 55 24)"/>
+  <!-- Cap & collar -->
+  <path d="M42.5 21.2 Q50 19.2 57.5 21.2 L57.5 33.4 L42.5 33.4 Z" fill="url(#cap)"/>
+  <rect x="42.5" y="34.7" width="15" height="2" rx="0.6" fill="url(#cap)"/>
 
-  <!-- mist -->
-  <circle cx="66" cy="12" r="2.6" fill="#6fd3bd" opacity="0.95"/>
-  <circle cx="73" cy="7" r="1.9" fill="#6fd3bd" opacity="0.75"/>
-  <circle cx="79" cy="3.5" r="1.3" fill="#6fd3bd" opacity="0.55"/>
+  <!-- Faceted octagonal flacon -->
+  <polygon points="40,38 60,38 56,46 44,46" fill="url(#fLight)"/>
+  <polygon points="60,38 70,48 62,52 56,46" fill="url(#fMid)"/>
+  <polygon points="70,48 70,70 62,66 62,52" fill="url(#fBright)"/>
+  <polygon points="70,70 60,80 56,72 62,66" fill="url(#fLight)"/>
+  <polygon points="60,80 40,80 44,72 56,72" fill="url(#fBright)"/>
+  <polygon points="40,80 30,70 38,66 44,72" fill="url(#fMid)"/>
+  <polygon points="30,70 30,48 38,52 38,66" fill="url(#fDark)"/>
+  <polygon points="30,48 40,38 44,46 38,52" fill="url(#fLight)"/>
+
+  <!-- Inner glass window -->
+  <polygon points="44,46 56,46 62,52 62,66 56,72 44,72 38,66 38,52" fill="url(#win)"/>
+
+  <!-- Crisp facet edge highlights -->
+  <polygon points="40,38 60,38 70,48 70,70 60,80 40,80 30,70 30,48" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.6"/>
+  <polygon points="44,46 56,46 62,52 62,66 56,72 44,72 38,66 38,52" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.6"/>
+
+  <!-- Sea-glass essence arc -->
+  <path d="M43.8 66.8 C51.6 68.1 57.9 62.9 58.6 55.5 C59.8 63.6 53.3 70.4 43.8 66.8 Z" fill="#6fd3bd"/>
 </svg>
