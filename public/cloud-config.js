@@ -1,5 +1,8 @@
-// Account sync is OFF until you paste a Firebase web config below (see "Accounts and cloud sync" in README.md).
-// These values identify your Firebase project. They are not secrets: access is enforced by firestore.rules.
-// Example:
-//   window.PERFUME_CLOUD = { apiKey: "AIza...", authDomain: "your-project.firebaseapp.com", projectId: "your-project", appId: "1:123:web:abc" };
-window.PERFUME_CLOUD = null;
+// Account sync: Firebase web config. These values identify the project and are not secrets;
+// access is enforced by firestore.rules. Set to null to turn account sync off.
+window.PERFUME_CLOUD = {
+  apiKey: "AIzaSyALoqHmhDGvksO0G4n3k81KKpGpgD919p8",
+  authDomain: "perfio-app.firebaseapp.com",
+  projectId: "perfio-app",
+  appId: "1:222105555497:web:3812c86cb444768c154238",
+};
