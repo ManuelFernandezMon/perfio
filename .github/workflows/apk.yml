@@ -79,6 +79,6 @@ jobs:
         run: |
           gh release delete apk-latest --cleanup-tag --yes || true
           gh release create apk-latest perfumes.apk \
-            --title "Perfumes app (Android APK) build ${{ github.run_number }}" \
+            --title "Perfio app (Android APK) build ${{ github.run_number }}" \
             --notes "Latest debug build of the app. Install by opening this file on your Android phone. Build ${{ github.run_number }}, from commit ${GITHUB_SHA::7}." \
             --prerelease --target "$GITHUB_SHA"

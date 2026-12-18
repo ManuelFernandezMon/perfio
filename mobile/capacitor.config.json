@@ -1,6 +1,6 @@
 {
   "appId": "com.perfumeshelf.app",
-  "appName": "Perfumes",
+  "appName": "Perfio",
   "webDir": "../public",
   "server": { "androidScheme": "https" }
 }

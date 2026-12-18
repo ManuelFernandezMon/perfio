@@ -1,6 +1,6 @@
 {
-  "name": "My Perfumes",
-  "short_name": "Perfumes",
+  "name": "Perfio",
+  "short_name": "Perfio",
   "description": "Your perfume collection, ratings, wishlist and an occasion recommender.",
   "start_url": "./",
   "scope": "./",

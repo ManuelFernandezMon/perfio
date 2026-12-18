@@ -1,4 +1,4 @@
-# My Perfumes
+# Perfio
 
 A small app for keeping track of your perfumes: collection, ratings (1-10 in 0.5 steps), occasion
 tags, a wishlist, video ideas, and an occasion recommender. It runs as a website, an installable
