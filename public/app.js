@@ -4,7 +4,6 @@ const view = document.getElementById("view");
 const dlg = document.getElementById("dlg");
 const STORE_KEY = "perfumeApp.v1";
 const OCCASIONS = ["Everyday", "Office", "Evening", "Date night", "Special occasion", "Summer", "Winter", "Beach", "Gym"];
-const IDEA_STATUSES = ["Idea", "Scripted", "Filmed", "Posted"];
 
 const state = {
   seed: null,
@@ -228,26 +227,6 @@ function editWish(w) {
   });
 }
 
-function ideaForm(i, { title, onSave, onDelete }) {
-  const t = textInput(i.title, { required: true, placeholder: "e.g. Naughty Dates vs Khamrah" });
-  const body = h("textarea", { rows: "5", placeholder: "Hook, notes, shots…" }, i.body || "");
-  const status = h("select", {}, IDEA_STATUSES.map((x) => h("option", { value: x, selected: (i.status || "Idea") === x }, x)));
-  const perfume = h("select", {}, h("option", { value: "" }, "None"),
-    [...state.db.collection].sort((a, b) => a.name.localeCompare(b.name)).map((p) => h("option", { value: p.name, selected: i.perfume === p.name }, p.name)));
-  openModal(title, [field("Title", t), field("Details", body), field("Status", status), field("Perfume", perfume)], {
-    onDelete,
-    onSave: () => onSave({ title: t.value.trim(), body: body.value.trim(), status: status.value, perfume: perfume.value }),
-  });
-}
-function addIdea() { ideaForm({}, { title: "New video idea", onSave: (i) => { state.db.ideas.unshift({ id: uid(), created: new Date().toISOString().slice(0, 10), ...i }); commit(); } }); }
-function editIdea(i) {
-  ideaForm(i, {
-    title: "Edit video idea",
-    onSave: (next) => { Object.assign(i, next); commit(); },
-    onDelete: () => { state.db.ideas = state.db.ideas.filter((x) => x.id !== i.id); commit(); },
-  });
-}
-
 /* ---------- compact list row (one slim line per perfume, tap to expand) ---------- */
 const VIEW_KEY = "perfumeApp.view";
 function getView(n) {
@@ -464,39 +443,6 @@ function viewWishlist() {
   ];
 }
 
-function docList(items, kind) {
-  return items.length ? h("ul", { class: "doc-list" }, items.map((d) =>
-    h("li", {}, h("a", { href: `#/videos/${kind}/${encodeURIComponent(d.file)}` }, h("span", {}, d.title), h("span", { class: "date" }, d.date))))) : h("p", { class: "empty" }, "Nothing here yet.");
-}
-
-function viewVideos(parts) {
-  if (parts.length === 2) {
-    const [kind, file] = parts;
-    const doc = ((state.seed && state.seed[kind]) || []).find((d) => d.file === decodeURIComponent(file));
-    if (!doc) return [h("a", { class: "back", href: "#/videos" }, "← Videos"), h("p", { class: "empty" }, "That document wasn't found.")];
-    const body = h("div", { class: "doc" });
-    body.innerHTML = doc.html;
-    return [h("a", { class: "back", href: "#/videos" }, "← Videos"), h("h1", {}, doc.title), h("p", { class: "lede" }, doc.date), body];
-  }
-  const ideas = state.db.ideas;
-  return [
-    pageHead("Videos", "Your video ideas, plus the scripts and research saved from Claude sessions.", btn("New idea", "primary", addIdea, null, "plus")),
-    h("h2", {}, "Ideas"),
-    ideas.length ? IDEA_STATUSES.map((s) => {
-      const group = ideas.filter((i) => (i.status || "Idea") === s);
-      return group.length ? h("div", {}, h("p", { class: "count" }, `${s} · ${group.length}`),
-        h("div", { class: "cards" }, group.map((i) =>
-          h("article", { class: "card" },
-            h("div", { class: "card-head" }, h("h3", { class: "card-name" }, i.title), h("span", { class: "pill" }, i.created || "")),
-            i.perfume ? h("p", { class: "card-brand" }, i.perfume) : null,
-            i.body ? h("p", { class: "why pre" }, i.body) : null,
-            h("div", { class: "card-actions" }, btn("Edit", "small", () => editIdea(i))))))) : null;
-    }) : h("p", { class: "empty" }, "No ideas yet. Tap “New idea” to add one."),
-    h("h2", {}, "Scripts"), docList(state.seed.content, "content"),
-    h("h2", {}, "Trend research"), docList(state.seed.research, "research"),
-  ];
-}
-
 /* ---------- More: insights + backup ---------- */
 function collectionMarkdown() {
   let md = "| Perfume | Brand | Notes/Accords | Purchased | My Rating (1-10) | Occasion |\n|---|---|---|---|---|---|\n";
@@ -585,7 +531,7 @@ function viewMore() {
 }
 
 /* ---------- router ---------- */
-const routes = { collection: viewCollection, recommend: viewRecommend, wishlist: viewWishlist, videos: viewVideos, more: viewMore };
+const routes = { collection: viewCollection, recommend: viewRecommend, wishlist: viewWishlist, more: viewMore };
 const aliases = { wear: "recommend", insights: "more" };
 
 function renderCurrent(keepScroll = true) {
