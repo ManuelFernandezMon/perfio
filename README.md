@@ -41,7 +41,7 @@ and `firestore.rules` lets only that person read or write it.
 3. **Build > Firestore Database > Create database** (production mode). Open the **Rules** tab, paste in
    `firestore.rules` from this repo, and **Publish**.
 4. **Authentication > Settings > Authorized domains > Add domain**: your site's domain
-   (for example `tufrenperfumero-app.vercel.app`). `localhost` is already allowed.
+   (for example `perfio.vercel.app`). `localhost` is already allowed.
 5. **Project settings > Your apps > Web (</>)**: register an app and copy the `firebaseConfig` values into
    `public/cloud-config.js` (`apiKey`, `authDomain`, `projectId`, `appId`). These identify the project and are
    safe to commit. The rules are what protect the data.

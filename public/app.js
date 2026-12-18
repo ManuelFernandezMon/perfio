@@ -719,7 +719,7 @@ function initAccount() {
 }
 
 /* ---------- update banner ---------- */
-const REPO = "ManuelFernandezMon/tufrenperfumero-app";
+const REPO = "ManuelFernandezMon/perfio";
 const APK_URL = `https://github.com/${REPO}/releases/download/apk-latest/perfumes.apk`;
 let bannerDismissed = false; // closing hides it until the app is opened again
 const bannerHost = document.getElementById("bannerHost");
