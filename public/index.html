@@ -28,6 +28,7 @@
         <a href="#/videos" data-route="videos" data-icon="film-slate"><span>Videos</span></a>
         <a href="#/more" data-route="more" data-icon="dots-three-circle"><span>More</span></a>
       </nav>
+      <div class="account" id="account"></div>
     </div>
   </header>
 
@@ -37,12 +38,14 @@
 
   <footer class="foot">
     <span id="footMeta"></span>
-    <span>Your data is stored on this device. Back it up from the More tab.</span>
+    <span id="footNote">Your data is stored on this device. Back it up from the More tab.</span>
   </footer>
 
   <dialog id="dlg"></dialog>
   <div class="banner-host" id="bannerHost" aria-live="polite"></div>
 
+  <script src="cloud-config.js" defer></script>
+  <script src="cloud.js" defer></script>
   <script src="icons.js" defer></script>
   <script src="recommend.js" defer></script>
   <script src="ai.js" defer></script>

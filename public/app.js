@@ -67,6 +67,7 @@ function loadDb(seed) {
 function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state.db)); }
   catch (e) { alert("Couldn't save to this device (storage full or blocked). Copy a backup from the More tab."); }
+  scheduleCloudSave();
 }
 function commit() { save(); renderCurrent(); }
 
@@ -247,6 +248,27 @@ function editIdea(i) {
   });
 }
 
+/* ---------- compact list row (one slim line per perfume, tap to expand) ---------- */
+const VIEW_KEY = "perfumeApp.view";
+function getView(n) {
+  try { const v = localStorage.getItem(VIEW_KEY); if (v === "compact" || v === "cards") return v; } catch (e) { /* default below */ }
+  return n > 12 ? "compact" : "cards";
+}
+function perfumeRow(p) {
+  const occ = p.occasions || [];
+  return h("details", { class: "row" },
+    h("summary", {},
+      h("span", { class: "row-score" + (p.rating == null ? " none" : "") }, p.rating == null ? "-" : fmt(p.rating)),
+      h("span", { class: "row-text" },
+        h("span", { class: "row-name" }, p.name),
+        h("span", { class: "row-brand" }, p.brand + (p.purchased ? ` · ${p.purchased}` : ""))),
+      h("span", { class: "row-tags" }, occ.slice(0, 2).map((o) => h("span", { class: "tag" }, o)), occ.length > 2 ? h("span", { class: "tag more" }, `+${occ.length - 2}`) : null)),
+    h("div", { class: "row-body" },
+      tagsEl(occ),
+      p.notes ? h("p", { class: "row-notes" }, p.notes) : h("p", { class: "hint" }, "No notes yet."),
+      btn("Edit", "small", () => editPerfume(p), { "aria-label": `Edit ${p.name}` }, "pencil-simple")));
+}
+
 /* ---------- views ---------- */
 const sorters = {
   rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name),
@@ -263,8 +285,9 @@ function viewCollection() {
   const occs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
   const brands = [...new Set(collection.map((p) => p.brand))].sort();
   const countEl = h("p", { class: "count" });
-  const results = h("div", { class: "cards cards-shelf" });
-  const chipHost = h("div", {});
+  let view = getView(collection.length);
+  const results = h("div", {});
+  const chipHost = h("div", { class: "chips-scroll" });
 
   function drawResults() {
     const q = state.search.trim().toLowerCase();
@@ -275,9 +298,11 @@ function viewCollection() {
       .sort(sorters[state.sort]);
     countEl.textContent = `${list.length} of ${collection.length} perfumes`;
     // the top-rated perfume leads as a featured tile, but only on the plain default view
-    const feature = state.sort === "rating" && !q && !state.brand && !state.occasions.size && list.length > 2 && list[0].rating != null;
+    const compact = view === "compact";
+    const feature = !compact && state.sort === "rating" && !q && !state.brand && !state.occasions.size && list.length > 2 && list[0].rating != null;
+    results.className = compact ? "rows" : "cards cards-shelf";
     results.classList.toggle("has-feature", feature);
-    results.replaceChildren(...(list.length ? list.map((p, i) => perfumeCard(p, { edit: true, featured: feature && i === 0 })) : [h("p", { class: "empty" }, "No perfumes match those filters.")]));
+    results.replaceChildren(...(list.length ? list.map((p, i) => (compact ? perfumeRow(p) : perfumeCard(p, { edit: true, featured: feature && i === 0 }))) : [h("p", { class: "empty" }, "No perfumes match those filters.")]));
   }
   function drawChips() {
     chipHost.replaceChildren(chipRow(occs, state.occasions, (o) => {
@@ -287,8 +312,19 @@ function viewCollection() {
   }
   drawChips(); drawResults();
 
+  const viewBtn = (id, label, ico) => h("button", {
+    type: "button", class: "seg-btn", "aria-pressed": String(view === id), "aria-label": label, title: label,
+    onclick: (e) => {
+      view = id;
+      try { localStorage.setItem(VIEW_KEY, id); } catch (err) { /* not saved */ }
+      e.currentTarget.parentElement.querySelectorAll(".seg-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+      drawResults();
+    },
+  }, icon(ico, 18));
+  const viewToggle = h("div", { class: "seg", role: "group", "aria-label": "Layout" }, viewBtn("compact", "List view", "list-bullets"), viewBtn("cards", "Card view", "squares-four"));
+
   return [
-    pageHead("Collection", collection.length ? "Everything you own. Tap Edit on any card to change it." : "Your shelf is empty. Add your first perfume to get started.", btn("Add perfume", "primary", addPerfume, null, "plus")),
+    pageHead("Collection", collection.length ? "Everything you own. Tap a perfume to see its notes or edit it." : "Your shelf is empty. Add your first perfume to get started.", btn("Add perfume", "primary", addPerfume, null, "plus")),
     h("div", { class: "stats" },
       h("div", { class: "stat" }, h("div", { class: "n" }, collection.length), h("div", { class: "l" }, "perfumes")),
       h("div", { class: "stat" }, h("div", { class: "n" }, rated.length ? fmt(Math.round(avg(rated) * 10) / 10) : "-"), h("div", { class: "l" }, "average rating"), h("div", { class: "s" }, `${rated.length} rated`)),
@@ -298,7 +334,8 @@ function viewCollection() {
       h("select", { "aria-label": "Sort", onchange: (e) => { state.sort = e.target.value; drawResults(); } },
         [["rating", "Highest rated"], ["name", "Name A-Z"], ["brand", "Brand A-Z"], ["newest", "Newest first"]].map(([v, t]) => h("option", { value: v, selected: state.sort === v }, t))),
       h("select", { "aria-label": "Brand", onchange: (e) => { state.brand = e.target.value; drawResults(); } },
-        h("option", { value: "" }, "All brands"), brands.map((b) => h("option", { value: b, selected: state.brand === b }, b)))),
+        h("option", { value: "" }, "All brands"), brands.map((b) => h("option", { value: b, selected: state.brand === b }, b))),
+      viewToggle),
     chipHost, countEl, results,
   ];
 }
@@ -506,7 +543,10 @@ function viewMore() {
   return [
     pageHead("More", "Insights on your shelf, and backup tools for your data."),
     h("h2", {}, "Backup & sync"),
-    h("p", { class: "lede" }, "Your data lives only on this device. Copy a backup now and then, and use the markdown copy to give Claude your latest changes."),
+    h("p", { class: "lede" }, state.user
+      ? "Your collection is saved to your Google account and follows you to any device where you sign in. A backup copy is still a good idea."
+      : (Cloud.enabled && !isApk() ? "Your data lives only on this device until you sign in with Google. Copy a backup now and then, and use the markdown copy to give Claude your latest changes."
+        : "Your data lives only on this device. Copy a backup now and then, and use the markdown copy to give Claude your latest changes.")),
     h("p", { class: "hint" }, backupInfo),
     h("div", { class: "controls" },
       btn("Copy backup (JSON)", "primary", () => { state.db.meta.lastBackup = new Date().toISOString(); save(); copyText(JSON.stringify(state.db), status, "Backup copied. Paste it somewhere safe (notes app, email to yourself)."); }),
@@ -562,6 +602,174 @@ function renderCurrent(keepScroll = true) {
 
 function decorateNav() {
   document.querySelectorAll("#tabs a[data-icon]").forEach((a) => a.prepend(icon(a.dataset.icon, 20)));
+}
+
+/* ---------- account: optional Google sign-in + a private cloud copy ---------- */
+const DIRTY_KEY = "perfumeApp.dirty"; // set while this device has changes the account doesn't have yet
+const accountHost = document.getElementById("account");
+let cloudTimer = null, cloudBusy = false, authSeq = 0, editedWhileLoading = false;
+const SIGNIN_KEY = "perfumeApp.signin"; // survives the page reload of a redirect-style sign-in
+const takeSignInFlag = () => { try { const v = sessionStorage.getItem(SIGNIN_KEY); sessionStorage.removeItem(SIGNIN_KEY); return !!v; } catch (e) { return false; } };
+state.user = null; state.sync = "off"; state.syncAt = 0;
+const cloudOn = () => Cloud.enabled && !isApk(); // Google blocks sign-in inside the Android app's embedded browser
+const setDirty = (v) => { try { v ? localStorage.setItem(DIRTY_KEY, "1") : localStorage.removeItem(DIRTY_KEY); } catch (e) { /* ignore */ } };
+const isDirty = () => { try { return !!localStorage.getItem(DIRTY_KEY); } catch (e) { return false; } };
+const blankDb = () => ({ version: 1, collection: [], wishlist: [], ideas: [], meta: { lastBackup: null, warmClimate: true } });
+const itemKey = (p) => `${(p.name || "").trim().toLowerCase()}|${(p.brand || "").trim().toLowerCase()}`;
+const withDefaults = (d) => ({ ...blankDb(), ...d, ideas: d.ideas || [], meta: { lastBackup: null, warmClimate: true, ...(d.meta || {}) } });
+function extrasOf(local, remote) {
+  const have = { collection: new Set(remote.collection.map(itemKey)), wishlist: new Set(remote.wishlist.map(itemKey)), ideas: new Set((remote.ideas || []).map((i) => i.id)) };
+  return {
+    collection: local.collection.filter((p) => !have.collection.has(itemKey(p))),
+    wishlist: local.wishlist.filter((p) => !have.wishlist.has(itemKey(p))),
+    ideas: (local.ideas || []).filter((i) => !have.ideas.has(i.id)),
+  };
+}
+
+function scheduleCloudSave() {
+  if (!state.user) return;
+  setDirty(true);
+  if (state.sync === "loading") { editedWhileLoading = true; return; } // handleUser() decides what to upload once the account has been read
+  state.sync = "saving"; drawAccount();
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(pushCloud, 1200);
+}
+async function pushCloud() {
+  if (!state.user) return;
+  if (cloudBusy) { cloudTimer = setTimeout(pushCloud, 800); return; }
+  cloudBusy = true;
+  const uid = state.user.uid, snapshot = JSON.stringify(state.db);
+  try {
+    const at = await Cloud.save(uid, state.db);
+    if (state.user && state.user.uid === uid) {
+      state.syncAt = at;
+      if (JSON.stringify(state.db) === snapshot) { setDirty(false); state.sync = "saved"; } // else a newer edit is already queued
+    }
+  } catch (e) { if (state.user && state.user.uid === uid) state.sync = "error"; }
+  cloudBusy = false; drawAccount();
+}
+
+function resetSession() { // forget everything the previous person saw, on screen and in memory
+  state.db = blankDb();
+  state.search = ""; state.brand = ""; state.occasions.clear();
+  state.recText = ""; state.recTags.clear(); state.recResult = null; state.recAi = null; state.recNote = "";
+}
+
+async function handleUser(u) {
+  const seq = ++authSeq;
+  clearTimeout(cloudTimer);
+  if (!u) {
+    takeSignInFlag();
+    if (state.user) { // signed out: clear this device so the next person starts clean
+      state.user = null; setDirty(false); resetSession();
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+      state.sync = "off"; drawAccount(); renderCurrent(false);
+    } else { drawAccount(); }
+    return;
+  }
+  state.user = u; state.sync = "loading"; editedWhileLoading = false; drawAccount();
+  const explicit = takeSignInFlag();
+  try {
+    const remote = await Cloud.load(u.uid);
+    if (seq !== authSeq) return; // signed out or switched account while reading
+    state.sync = "idle"; // reconciled: from here on edits may upload
+    if (!remote) {
+      scheduleCloudSave(); // first sign-in: what's on this device becomes the account's collection
+    } else if (isDirty() && editedWhileLoading) {
+      // edited before the account finished loading: this device may be blank, so keep both sides
+      const db = withDefaults(remote.db), x = extrasOf(state.db, db);
+      state.db = { ...db, collection: [...db.collection, ...x.collection], wishlist: [...db.wishlist, ...x.wishlist], ideas: [...db.ideas, ...x.ideas] };
+      scheduleCloudSave();
+    } else if (isDirty()) {
+      scheduleCloudSave(); // this device has newer unsynced edits (made offline): they win
+    } else {
+      let db = withDefaults(remote.db);
+      const x = extrasOf(state.db, db);
+      const n = x.collection.length + x.wishlist.length + x.ideas.length;
+      if (explicit && n && confirm(`This device has ${n} item${n === 1 ? "" : "s"} that aren't in your account yet. Add them to your account?`)) {
+        db = { ...db, collection: [...db.collection, ...x.collection], wishlist: [...db.wishlist, ...x.wishlist], ideas: [...db.ideas, ...x.ideas] };
+        state.db = db; save();
+      } else {
+        state.db = db;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
+      }
+      if (state.sync !== "saving") { state.syncAt = remote.updatedAt; state.sync = "saved"; }
+    }
+  } catch (e) { if (seq === authSeq) state.sync = "error"; }
+  if (seq !== authSeq) return;
+  drawAccount(); renderCurrent(false);
+}
+
+async function refreshFromCloud() { // another device may have saved while this one was in the background
+  if (!state.user) return;
+  if (isDirty()) { if (!cloudBusy && state.sync !== "loading") pushCloud(); return; } // retry a save that failed offline
+  if (cloudBusy || state.sync === "loading") return;
+  const uid = state.user.uid;
+  try {
+    const remote = await Cloud.load(uid);
+    if (remote && state.user && state.user.uid === uid && !cloudBusy && !isDirty() && remote.updatedAt > state.syncAt) {
+      state.db = withDefaults(remote.db); state.syncAt = remote.updatedAt;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state.db)); } catch (e) { /* ignore */ }
+      renderCurrent(true);
+    }
+  } catch (e) { /* offline: keep what we have */ }
+}
+
+const syncText = () => ({
+  loading: "Loading your collection…", saving: "Saving…", saved: "All changes saved to your account", error: "Couldn't reach your account. Changes are kept on this device and will retry.",
+}[state.sync] || "");
+
+function drawAccount() {
+  drawFootNote();
+  if (!accountHost) return;
+  const f = document.getElementById("footMeta");
+  if (!cloudOn()) { accountHost.replaceChildren(); return; }
+  if (!state.user) {
+    accountHost.replaceChildren(btn("Sign in", "small", signInClick, { title: "Sign in with Google to save your collection to your account" }, "user-circle"));
+    return;
+  }
+  const u = state.user;
+  const face = u.photo ? h("img", { src: u.photo, alt: "", width: "30", height: "30", referrerpolicy: "no-referrer" }) : icon("user-circle", 28);
+  accountHost.replaceChildren(h("button", {
+    type: "button", class: "avatar" + (state.sync === "error" ? " bad" : ""), "aria-label": `Account: ${u.name || u.email}`, title: syncText(), onclick: openAccount,
+  }, face));
+  if (f) f.dataset.sync = state.sync;
+}
+function drawFootNote() {
+  const n = document.getElementById("footNote");
+  if (n) n.textContent = state.user ? "Your collection is saved to your Google account." : "Your data is stored on this device. Back it up from the More tab.";
+}
+async function signInClick() {
+  try { sessionStorage.setItem(SIGNIN_KEY, "1"); } catch (e) { /* ignore */ }
+  try { await Cloud.signIn(); }
+  catch (e) { try { sessionStorage.removeItem(SIGNIN_KEY); } catch (e2) { /* ignore */ } alert("Couldn't sign in with Google. If a pop-up blocker is on, allow pop-ups for this site and try again."); }
+}
+function openAccount() {
+  const u = state.user;
+  const status = h("p", { class: "hint" }, syncText());
+  openModal("Your account", [
+    h("div", { class: "acct-card" },
+      u.photo ? h("img", { src: u.photo, alt: "", width: "44", height: "44", referrerpolicy: "no-referrer" }) : icon("user-circle", 44),
+      h("div", {}, h("b", {}, u.name || "Signed in"), h("div", { class: "hint" }, u.email))),
+    status,
+    h("p", { class: "hint" }, "Your collection is stored privately in your account. Signing out clears it from this device. It comes back when you sign in again."),
+  ], {
+    saveLabel: "Done",
+    extra: btn("Sign out", "danger", async () => {
+      if (isDirty()) { // push pending edits before this device is wiped
+        clearTimeout(cloudTimer); await pushCloud();
+        if (isDirty() && !confirm("Your latest changes couldn't be saved to your account. Sign out anyway and lose them?")) return;
+      }
+      dlg.close(); Cloud.signOut();
+    }, null, "sign-out"),
+  });
+}
+function initAccount() {
+  drawAccount();
+  if (!cloudOn()) return;
+  Cloud.onUser(handleUser).catch(() => { state.sync = "error"; drawAccount(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromCloud(); });
+  window.addEventListener("online", refreshFromCloud);
 }
 
 /* ---------- update banner ---------- */
@@ -628,6 +836,7 @@ async function init() {
   decorateNav();
   renderCurrent(false);
   initUpdates();
+  initAccount();
 }
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && location.hostname !== "localhost") navigator.serviceWorker.register("sw.js").catch(() => {});
