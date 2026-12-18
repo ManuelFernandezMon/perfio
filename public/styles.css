@@ -1,4 +1,4 @@
-/* Glass + minimal. One accent (wine), cool neutrals, one radius scale (soft 18 / pill for controls).
+/* Cold luxury glass. Graphite and silver neutrals, ONE accent (sea glass), one radius rule (18 surfaces, pill controls).
    Glass is an approximation: backdrop-filter + hairline border + inner highlight, with solid fallbacks. */
 @font-face {
   font-family: "Geist";
@@ -7,38 +7,39 @@
 }
 
 :root {
-  --bg: #f3f3f6;
-  --ink: #17161b;
-  --muted: #6b6a75;
-  --accent: #8b2942;
+  --bg: #e9ecee;
+  --ink: #111417;
+  --muted: #565d65;
+  --accent: #0d6b5b;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(139, 41, 66, 0.1);
-  --glass: rgba(255, 255, 255, 0.6);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-edge: rgba(255, 255, 255, 0.75);
-  --hairline: rgba(23, 22, 27, 0.09);
-  --shadow: 0 1px 1px rgba(23, 22, 27, 0.04), 0 10px 30px -12px rgba(60, 20, 35, 0.18);
-  --orb-a: rgba(139, 41, 66, 0.22);
-  --orb-b: rgba(120, 130, 190, 0.2);
+  --accent-soft: rgba(13, 107, 91, 0.1);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.8);
+  --hairline: rgba(17, 20, 23, 0.1);
+  --shadow: 0 1px 1px rgba(17, 30, 36, 0.05), 0 14px 34px -16px rgba(20, 45, 52, 0.22);
+  --orb-a: rgba(60, 150, 140, 0.2);
+  --orb-b: rgba(120, 140, 170, 0.22);
+  --display: clamp(2.5rem, 9vw, 4rem);
   --r: 18px;
   --blur: saturate(160%) blur(22px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d0c10;
-    --ink: #f1f0f4;
-    --muted: #9c9aa8;
-    --accent: #e0829f;
-    --accent-ink: #1f0b13;
-    --accent-soft: rgba(224, 130, 159, 0.14);
-    --glass: rgba(255, 255, 255, 0.06);
-    --glass-strong: rgba(30, 28, 36, 0.86);
-    --glass-edge: rgba(255, 255, 255, 0.12);
+    --bg: #0a0b0d;
+    --ink: #eef0f2;
+    --muted: #98a0a8;
+    --accent: #6fd3bd;
+    --accent-ink: #04130f;
+    --accent-soft: rgba(111, 211, 189, 0.13);
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-strong: rgba(22, 25, 28, 0.88);
+    --glass-edge: rgba(255, 255, 255, 0.11);
     --hairline: rgba(255, 255, 255, 0.09);
-    --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 14px 34px -14px rgba(0, 0, 0, 0.7);
-    --orb-a: rgba(190, 70, 110, 0.28);
-    --orb-b: rgba(80, 90, 170, 0.22);
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+    --orb-a: rgba(60, 170, 150, 0.17);
+    --orb-b: rgba(120, 140, 175, 0.14);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -113,15 +114,16 @@ a { color: var(--accent); }
 .wrap { max-width: 880px; margin: 0 auto; padding: 1.4rem 1rem 3rem; outline: none; }
 .loading, .empty { color: var(--muted); text-align: center; padding: 2.5rem 0; }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -0.03em; margin: 0; }
-h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 650; }
+h1 { font-size: var(--display); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
 h2 { font-size: 1.05rem; font-weight: 600; margin: 2.2rem 0 0.7rem; }
-.lede { color: var(--muted); margin: 0.5rem 0 0; max-width: 52ch; text-wrap: pretty; }
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.lede { color: var(--muted); margin: 0.9rem 0 0; max-width: 46ch; font-size: 1.05rem; text-wrap: pretty; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 1.6rem 0 2rem; }
 
 /* ---- stats ---- */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
-.stat { border-radius: var(--r); padding: 0.9rem 1rem; min-width: 0; }
-.stat .n { font-size: 1.9rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stats { display: flex; gap: clamp(1.5rem, 6vw, 3.5rem); margin: 0 0 1.8rem; padding: 1rem 0 1.1rem; border-block: 1px solid var(--hairline); }
+/* stats read as a plain strip, not boxes: undo the shared glass surface */
+.stat { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0; min-width: 0; }
+.stat .n { font-size: 2.4rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .stat .l { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; }
 .stat .s { color: var(--muted); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
 
@@ -147,27 +149,38 @@ h2 { font-size: 1.05rem; font-weight: 600; margin: 2.2rem 0 0.7rem; }
 input[type="checkbox"] { accent-color: var(--accent); }
 
 /* ---- cards ---- */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.7rem; }
-.card { border-radius: var(--r); padding: 1rem 1.05rem; display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; animation: rise 0.5s var(--ease) both; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+/* collection shelf: the top-rated perfume leads as a wide featured tile */
+.cards-shelf.has-feature > .card:first-child { grid-column: 1 / -1; padding: 1.6rem 1.6rem 1.4rem; background: linear-gradient(150deg, var(--accent-soft), var(--glass) 55%); border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-edge)); }
+.cards-shelf.has-feature > .card:first-child .card-name { font-size: clamp(1.6rem, 5vw, 2.3rem); letter-spacing: -0.04em; }
+.cards-shelf.has-feature > .card:first-child .rating .num { font-size: clamp(3.4rem, 10vw, 5.2rem); }
+.cards-shelf.has-feature > .card:first-child .card-brand { font-size: 0.95rem; }
+.card { border-radius: var(--r); padding: 1.15rem 1.2rem 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; animation: rise 0.5s var(--ease) both; }
 .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.7rem; }
-.card-name { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.card-name { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; overflow-wrap: anywhere; }
 .card-brand { margin: 0.1rem 0 0; color: var(--muted); font-size: 0.82rem; }
 .rating { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex: none; }
-.rating .num { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.rating .num { font-size: 2.1rem; font-weight: 300; letter-spacing: -0.05em; line-height: 0.9; font-variant-numeric: tabular-nums; color: var(--accent); }
+/* the number alone carries the score; no track bar */
+.rating .bar { display: none; }
 .bar { display: block; width: 3.2rem; height: 3px; border-radius: 3px; background: var(--hairline); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .pill { font-size: 0.72rem; font-weight: 500; color: var(--muted); border: 1px solid var(--hairline); border-radius: 999px; padding: 0.15rem 0.6rem; white-space: nowrap; }
 .pill.high { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.tag { font-size: 0.7rem; color: var(--muted); background: var(--hairline); border-radius: 999px; padding: 0.12rem 0.55rem; }
+.tag { font-size: 0.72rem; color: var(--muted); border: 1px solid var(--hairline); border-radius: 999px; padding: 0.1rem 0.6rem; }
 details.notes summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; list-style: none; display: flex; gap: 0.3rem; align-items: center; }
 details.notes summary::-webkit-details-marker { display: none; }
 details.notes summary::after { content: "+"; opacity: 0.6; }
-details.notes[open] summary::after { content: "–"; }
+details.notes[open] summary::after { content: "−"; }
 details.notes p { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); text-wrap: pretty; }
 .why { margin: 0; font-size: 0.88rem; color: var(--muted); text-wrap: pretty; }
 .pre { white-space: pre-wrap; }
 .card-actions { display: flex; gap: 0.4rem; margin-top: auto; }
+.card-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-top: auto; }
+.card-foot .btn { margin-left: auto; }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn.ghost:hover { background: var(--accent-soft); color: var(--ink); }
 .reasons { margin: 0; padding-left: 1.1rem; font-size: 0.84rem; color: var(--muted); }
 .top-pick { border-color: color-mix(in srgb, var(--accent) 40%, var(--glass-edge)); margin-bottom: 0.7rem;
   background: linear-gradient(160deg, var(--accent-soft), var(--glass) 60%); }

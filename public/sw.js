@@ -1,6 +1,6 @@
 // Network-first so updates show up right away; falls back to the cache when offline.
-const CACHE = "perfumes-app-v1";
-const SHELL = ["./", "index.html", "styles.css", "icons.js", "recommend.js", "ai.js", "app.js", "fonts/Geist-Variable.woff2", "data.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
+const CACHE = "perfumes-app-v2";
+const SHELL = ["./", "index.html", "styles.css", "polish.css", "icons.js", "recommend.js", "ai.js", "app.js", "fonts/Geist-Variable.woff2", "data.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

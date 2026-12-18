@@ -1,6 +1,7 @@
 name: perfumes APK
 on:
   push:
+    branches: [main]
     paths:
       - 'public/**'
       - '!public/data.json'
@@ -28,7 +29,7 @@ jobs:
       - run: npx cap add android
       - name: Launcher icon
         continue-on-error: true
-        run: npx @capacitor/assets generate --android --iconBackgroundColor '#8b2942' --iconBackgroundColorDark '#8b2942' --splashBackgroundColor '#8b2942' --splashBackgroundColorDark '#8b2942'
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0a0b0d' --iconBackgroundColorDark '#0a0b0d' --splashBackgroundColor '#0a0b0d' --splashBackgroundColorDark '#0a0b0d'
       - name: Stamp build number
         run: |
           echo '{ "build": ${{ github.run_number }} }' > ../public/build.json

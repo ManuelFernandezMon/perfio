@@ -88,8 +88,9 @@ function perfumeCard(p, opts = {}) {
       ratingEl(p)),
     tagsEl(p.occasions || []),
     opts.reasons ? h("ul", { class: "reasons" }, opts.reasons.map((r) => h("li", {}, r))) : null,
-    p.notes ? h("details", { class: "notes", open: opts.big }, h("summary", {}, "Notes"), h("p", {}, p.notes)) : null,
-    opts.edit ? h("div", { class: "card-actions" }, btn("Edit", "small", () => editPerfume(p), null, "pencil-simple")) : null);
+    (p.notes || opts.edit) ? h("div", { class: "card-foot" },
+      p.notes ? h("details", { class: "notes", open: opts.big || opts.featured }, h("summary", {}, "Notes"), h("p", {}, p.notes)) : null,
+      opts.edit ? btn("Edit", "small ghost", () => editPerfume(p), { "aria-label": `Edit ${p.name}` }, "pencil-simple") : null) : null);
 }
 
 function chipRow(options, selected, onToggle, counts) {
@@ -262,7 +263,7 @@ function viewCollection() {
   const occs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
   const brands = [...new Set(collection.map((p) => p.brand))].sort();
   const countEl = h("p", { class: "count" });
-  const results = h("div", { class: "cards" });
+  const results = h("div", { class: "cards cards-shelf" });
   const chipHost = h("div", {});
 
   function drawResults() {
@@ -273,7 +274,10 @@ function viewCollection() {
         [...state.occasions].every((o) => (p.occasions || []).includes(o)))
       .sort(sorters[state.sort]);
     countEl.textContent = `${list.length} of ${collection.length} perfumes`;
-    results.replaceChildren(...(list.length ? list.map((p) => perfumeCard(p, { edit: true })) : [h("p", { class: "empty" }, "No perfumes match those filters.")]));
+    // the top-rated perfume leads as a featured tile, but only on the plain default view
+    const feature = state.sort === "rating" && !q && !state.brand && !state.occasions.size && list.length > 2 && list[0].rating != null;
+    results.classList.toggle("has-feature", feature);
+    results.replaceChildren(...(list.length ? list.map((p, i) => perfumeCard(p, { edit: true, featured: feature && i === 0 })) : [h("p", { class: "empty" }, "No perfumes match those filters.")]));
   }
   function drawChips() {
     chipHost.replaceChildren(chipRow(occs, state.occasions, (o) => {
@@ -287,7 +291,7 @@ function viewCollection() {
     pageHead("Collection", collection.length ? "Everything you own. Tap Edit on any card to change it." : "Your shelf is empty. Add your first perfume to get started.", btn("Add perfume", "primary", addPerfume, null, "plus")),
     h("div", { class: "stats" },
       h("div", { class: "stat" }, h("div", { class: "n" }, collection.length), h("div", { class: "l" }, "perfumes")),
-      h("div", { class: "stat" }, h("div", { class: "n" }, rated.length ? fmt(Math.round(avg(rated) * 10) / 10) : "–"), h("div", { class: "l" }, "average rating"), h("div", { class: "s" }, `${rated.length} rated`)),
+      h("div", { class: "stat" }, h("div", { class: "n" }, rated.length ? fmt(Math.round(avg(rated) * 10) / 10) : "-"), h("div", { class: "l" }, "average rating"), h("div", { class: "s" }, `${rated.length} rated`)),
       best ? h("div", { class: "stat" }, h("div", { class: "n" }, fmt(best.rating)), h("div", { class: "l" }, "top rated"), h("div", { class: "s" }, best.name)) : null),
     h("div", { class: "controls" },
       h("input", { type: "search", placeholder: "Search name, brand or note…", value: state.search, "aria-label": "Search", oninput: (e) => { state.search = e.target.value; drawResults(); } }),
@@ -529,7 +533,7 @@ function viewMore() {
     h("h2", {}, "By brand"),
     h("div", { class: "table-scroll" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, "Brand"), h("th", {}, "Bottles"), h("th", {}, "Avg rating"))),
-      h("tbody", {}, brandRows.map((b) => h("tr", {}, h("td", {}, b.brand), h("td", { class: "num" }, b.n), h("td", { class: "num" }, b.r.length ? fmt(Math.round(b.avg * 10) / 10) : "—")))))),
+      h("tbody", {}, brandRows.map((b) => h("tr", {}, h("td", {}, b.brand), h("td", { class: "num" }, b.n), h("td", { class: "num" }, b.r.length ? fmt(Math.round(b.avg * 10) / 10) : "-")))))),
     h("h2", {}, "Occasion coverage"),
     h("div", { class: "table-scroll" }, h("table", {},
       h("thead", {}, h("tr", {}, h("th", {}, "Occasion"), h("th", {}, "Bottles"))),
