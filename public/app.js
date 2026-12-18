@@ -688,7 +688,9 @@ function drawFootNote() {
 async function signInClick() {
   try { sessionStorage.setItem(SIGNIN_KEY, "1"); } catch (e) { /* ignore */ }
   try { await Cloud.signIn(); }
-  catch (e) { try { sessionStorage.removeItem(SIGNIN_KEY); } catch (e2) { /* ignore */ } alert("Couldn't sign in with Google. If a pop-up blocker is on, allow pop-ups for this site and try again."); }
+  catch (e) { try { sessionStorage.removeItem(SIGNIN_KEY); } catch (e2) { /* ignore */ } alert(e && e.code === "auth/unauthorized-domain"
+    ? `Sign-in isn't enabled for this web address (${location.hostname}). Add it under Authentication > Settings > Authorized domains in the Firebase console.`
+    : `Couldn't sign in with Google${e && e.code ? ` (${e.code})` : ""}. If a pop-up blocker is on, allow pop-ups for this site and try again.`); }
 }
 function openAccount() {
   const u = state.user;
